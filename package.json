@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "test": "node --test site/src/cube.test.ts",
+    "test": "node --test site/src/cube.test.ts site/src/armRig.test.ts",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview"
   },

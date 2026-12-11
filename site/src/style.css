@@ -237,3 +237,10 @@ progress::-moz-progress-bar { background: #8fe0b5; }
 @media (max-width: 760px) {
   .harness-layout { grid-template-columns: minmax(0, 1fr); }
 }
+
+.arm-controls { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; padding: 1rem; border-top: 1px solid var(--border); }
+.arm-controls select, .arm-controls button { padding: .55rem .75rem; border: 1px solid #456057; border-radius: .5rem; background: #1b2925; color: #e9f2ee; font: inherit; }
+.arm-controls label { display: flex; align-items: center; gap: .5rem; }
+.arm-controls button:disabled { opacity: .45; }
+.arm-controls p { width: 100%; margin: 0; font-size: .8rem; color: #a4b6af; }
+.arm-controls output { font-size: .85rem; }
