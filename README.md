@@ -1,20 +1,113 @@
 # CubeSolvingBot
-## Overview
-This project implemnts Kociemba's [RubiksCube-TwophaseSolver]. A widely used algorithm for those who wish to solve a rubiks cube as efficiently as possible. 
-In this version, I provide the CAD files I created to build a Rubik's Cube-solving robot. I will also provide the code 
-that accompanies it that will take a scrambled rubiks cube and solve it.
 
-## Usage
-[](https://github.com/user-attachments/assets/9bcec84c-aa8d-4b4f-8178-a393e17350c7)
+I built CubeSolvingBot as my senior project at Eastern Oregon University. The
+robot uses two cameras to read a scrambled Rubik's Cube and six stepper motors
+to turn its faces. This repository contains the original Python scripts, CAD
+files, sample captures, and facelet mapping chart.
 
-## Guide to Build
-As part of this project, I want to provide as much information about what I learned as possible for anyone interested in building this project or building a project with similar applications. [Here](https://docs.google.com/document/d/1D3mya7ItZ1CHyqp_yFcZFT5Acl942zrb3e5_vnm9wu8/edit?usp=sharing) you should find my notes(Under Construction) for all the aspects of this project starting with a Bill of Materials and going all the way to the finished bot. 
+- [Original robot demo video][demo]
+- [Build notes in progress][build-notes]
 
-If you have any questions while I'm finishing up the documentation, feel free to message/email me.
+## How the robot works
 
-Email: bryantchayden@gmail.com
+The robot uses a Raspberry Pi 4, three Adafruit Motor HATs, six stepper motors,
+two USB cameras, and custom 3D-printed parts. The Python scripts follow this
+workflow.
 
-*Under Construction, more to come this fall as the project picks back up!*
+1. `calibrate.py` captures two fixed views of a solved cube for calibration.
+   `solve.py` captures the same two views of the scrambled cube. Both use
+   OpenCV through `camera.py`.
+2. `getRubiksColor.py` uses Pillow to sample pixels at fixed coordinates,
+   matches the stickers against the calibrated RGB palette, and assembles the
+   54 facelets in `URFDLB` order.
+3. `solve.py` sends the facelets to `twophase.solver` from the external
+   `RubikTwoPhase` package.
+   [Herbert Kociemba's two-phase solver][solver]
+4. `StringMove.py` translates the returned turns into stepper motor commands
+   through Adafruit MotorKit.
 
+The original scripts still need an end-to-end run on the Pi. The camera device
+assignments, wiring and power details, and Raspberry Pi OS and package versions
+need confirmation before the hardware setup instructions are complete.
 
-[RubiksCube-TwophaseSolver]: https://github.com/hkociemba/RubiksCube-TwophaseSolver
+## Browser demo
+
+### Browser simulator
+
+The static demo uses React, TypeScript, Vite, and Three.js. Drag to orbit the
+cube, scroll or pinch to zoom, and use the face-turn buttons to make moves.
+**Edit stickers** opens a flat cube net with a color palette and a field for
+pasting a 54-character facelet string in `URFDLB` order. **Scramble** creates a
+new scramble and **Reset** returns the cube to its solved state.
+
+**Solve cube** checks sticker counts, cubie uniqueness, edge and corner
+orientation, and permutation parity. Valid states go through the `cubejs`
+two-phase solver in a Web Worker. The **Simulation** panel shows the move
+sequence, progress, and execution log. Play the solution, pause after the
+current turn, or step through one move at a time. The demo runs entirely in the
+browser.
+
+### CAD gallery
+
+The gallery shows the 12 original OBJ files from `3dModels/` as individual
+parts. Each viewer supports orbit, zoom, and reset, and includes an OBJ download.
+The OBJ files reference material definitions that are missing from the
+repository, so the gallery uses a fallback material. The Inventor `.ipt`
+sources are available in the repository.
+
+### Local development and GitHub Pages
+
+With Node.js 24, run these commands from the repository root.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the URL Vite prints, including the `/CubeSolvingBot/` path. For a
+production check, run `npm run build` and then `npm run preview`. The static
+output is written to `dist/`. Run `npm test` to check turn orientation,
+solutions, and invalid cube states.
+
+In the repository's **Settings → Pages**, select **GitHub Actions** as the
+source. The Pages workflow runs tests and builds for pull requests targeting
+`master` and deploys the static output from `master`. The build uses
+`/CubeSolvingBot/` as its base path, including for the solver worker and OBJ
+assets.
+
+## AI-assisted implementation plan
+
+The first revision covers the browser simulator, the gallery, and the Pages
+build. Keep cube state, validation, and playback logic independent from the
+viewers so a live controller can share the same move and review workflow. Verify
+known scrambles, valid edited states, impossible states, and every OBJ under
+the production base path when changing that workflow.
+
+### Physical robot
+
+When the Pi is available, have the Raspberry Pi 4 serve live controls on the
+local network while the public site hosts the simulator. The live interface
+should show connection status, capture both camera views, allow users to review
+and correct detected stickers, calculate a solution, and require confirmation
+before the motors move.
+
+Use the saved captures as a starting point for improved recognition. Collect
+labeled images across lighting and camera conditions, compare both sticker
+accuracy and whole-cube accuracy against the original RGB detector, and flag
+uncertain stickers for review before solving.
+
+Expand the build notes to cover the bill of materials, assembly, wiring,
+software setup, calibration, operation, and troubleshooting. Record hardware
+details as they are confirmed. [Build notes][build-notes]
+
+## Original project baseline
+
+The original senior project is preserved at
+`senior-project-baseline-2026-12-11`
+(`1459524770340f62a7c7c99e292d28c6007d63ca`).
+
+Questions about the build can go to bryantchayden@gmail.com.
+
+[demo]: https://github.com/user-attachments/assets/9bcec84c-aa8d-4b4f-8178-a393e17350c7
+[build-notes]: https://docs.google.com/document/d/1D3mya7ItZ1CHyqp_yFcZFT5Acl942zrb3e5_vnm9wu8/edit?usp=sharing
+[solver]: https://github.com/hkociemba/RubiksCube-TwophaseSolver

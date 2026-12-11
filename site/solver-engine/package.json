@@ -1,0 +1,9 @@
+{
+  "name": "@cubesolvingbot/solver-engine",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.cjs",
+  "dependencies": {
+    "cubejs": "1.1.0"
+  }
+}
