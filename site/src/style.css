@@ -166,6 +166,20 @@ progress::-moz-progress-bar { background: #8fe0b5; }
 .part-list button[aria-pressed="true"] { background: #294439; border-color: #4f7866; color: var(--mint); }
 .part-list button svg { flex: none; }
 .model-panel .panel-heading { justify-content: space-between; }
+.filament-picker { min-width: 0; border: 0; margin: 0; padding: 0 19px 14px; }
+.filament-picker legend { padding: 0; margin-bottom: 8px; font-size: 13px; font-weight: 680; }
+.filament-options { display: flex; flex-wrap: wrap; gap: 6px; }
+.filament-option {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 5px 9px;
+  color: var(--muted); border: 1px solid var(--border); border-radius: 7px; font-size: 12px; cursor: pointer;
+}
+.filament-option:hover { background: var(--surface); color: #e4ede8; }
+.filament-option:has(input:checked) { border-color: #659a80; background: #294439; color: var(--mint); }
+.filament-option:has(input:focus-visible) { outline: 2px solid var(--mint); outline-offset: 2px; }
+.filament-option input {
+  appearance: none; flex: none; width: 15px; height: 15px; margin: 0;
+  border: 1px solid #ffffff70; border-radius: 50%; background: var(--filament); cursor: pointer;
+}
 .model-stage { height: clamp(360px, 51vw, 550px); }
 .model-footer { padding: 13px 19px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
 .site-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 26px; padding: 17px 0 25px; border-top: 1px solid #293732; color: var(--muted); font-size: 12px; }

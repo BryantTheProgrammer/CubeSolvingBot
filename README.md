@@ -52,9 +52,11 @@ browser.
 
 The gallery shows the 12 original OBJ files from `3dModels/` as individual
 parts. Each viewer supports orbit, zoom, and reset, and includes an OBJ download.
-The OBJ files reference material definitions that are missing from the
-repository, so the gallery uses a fallback material. The Inventor `.ipt`
-sources are available in the repository.
+Use **Filament color** to preview the part in nine colors. The selection stays
+active as you switch parts, and downloads contain the original OBJ geometry.
+The gallery uses a plastic preview material because the OBJ files reference
+missing material definitions. The Inventor `.ipt` sources are available in the
+repository.
 
 ### Local development and GitHub Pages
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import * as THREE from 'three'
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js'
 import { ArrowUpRight, Box, ChevronRight, LocateFixed } from 'lucide-react'
@@ -24,10 +24,30 @@ const parts = Object.entries(urls).map(([path, url]) => {
   return { url, filename, name: names[filename] ?? filename }
 }).sort((a, b) => a.name.localeCompare(b.name))
 
-function PartModel({ url, name }: { url: string; name: string }) {
+const filamentColors = {
+  Teal: '#559f96',
+  Black: '#24272b',
+  White: '#eeeee8',
+  Gray: '#828890',
+  Blue: '#2366ce',
+  Red: '#c7363e',
+  Orange: '#e27030',
+  Green: '#357750',
+  Purple: '#7347a7',
+}
+type Filament = keyof typeof filamentColors
+
+function PartModel({ url, name, color }: { url: string; name: string; color: string }) {
   const host = useRef<HTMLDivElement>(null)
   const reset = useRef<() => void>(undefined)
+  const selectedColor = useRef(color)
+  const partMaterial = useRef<THREE.MeshStandardMaterial>(null)
   const [status, setStatus] = useState<'loading' | 'ready' | 'error' | 'unavailable'>('loading')
+
+  useEffect(() => {
+    selectedColor.current = color
+    partMaterial.current?.color.set(color)
+  }, [color])
 
   useEffect(() => {
     if (!host.current) return
@@ -56,7 +76,7 @@ function PartModel({ url, name }: { url: string; name: string }) {
         const scale = 3.45 / maxDimension
         model.scale.setScalar(scale)
         model.position.copy(bounds.getCenter(new THREE.Vector3())).multiplyScalar(-scale)
-        const material = new THREE.MeshStandardMaterial({ color: '#559f96', roughness: 0.56, metalness: 0.12 })
+        const material = new THREE.MeshStandardMaterial({ color: selectedColor.current, roughness: 0.66 })
         const defaults = new Set<THREE.Material>()
         model.traverse((child) => {
           if (child instanceof THREE.Mesh) {
@@ -66,6 +86,7 @@ function PartModel({ url, name }: { url: string; name: string }) {
           }
         })
         defaults.forEach((unused) => unused.dispose())
+        partMaterial.current = material
         view.scene.add(model)
         setStatus('ready')
       } catch {
@@ -76,6 +97,7 @@ function PartModel({ url, name }: { url: string; name: string }) {
     return () => {
       controller.abort()
       reset.current = undefined
+      partMaterial.current = null
       view.dispose()
     }
   }, [url])
@@ -99,6 +121,7 @@ function PartModel({ url, name }: { url: string; name: string }) {
 
 export function Gallery() {
   const [selected, setSelected] = useState(0)
+  const [filament, setFilament] = useState<Filament>('Teal')
   const part = parts[selected]
   return (
     <div className="gallery-layout">
@@ -119,7 +142,18 @@ export function Gallery() {
           <h2 id="part-title">{part.name}</h2>
           <a href={part.url} download={part.filename} className="file-link">Download OBJ <ArrowUpRight size={15} /></a>
         </div>
-        <PartModel key={part.url} url={part.url} name={part.name} />
+        <fieldset className="filament-picker">
+          <legend>Filament color</legend>
+          <div className="filament-options">
+            {(Object.keys(filamentColors) as Filament[]).map((option) => (
+              <label key={option} className="filament-option" style={{ '--filament': filamentColors[option] } as CSSProperties}>
+                <input type="radio" name="filament" checked={filament === option} onChange={() => setFilament(option)} />
+                <span>{option}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <PartModel key={part.url} url={part.url} name={part.name} color={filamentColors[filament]} />
         <div className="model-footer"><code>{part.filename}</code></div>
       </section>
     </div>
