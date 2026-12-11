@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import * as THREE from 'three'
+import assemblyUrl from '../../3dModels/Assembly/CSB_Assembly.glb?url'
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js'
 import { ArrowUpRight, Box, ChevronRight, LocateFixed } from 'lucide-react'
 import { createViewport } from './scene.ts'
@@ -24,6 +25,8 @@ const parts = Object.entries(urls).map(([path, url]) => {
   return { url, filename, name: names[filename] ?? filename }
 }).sort((a, b) => a.name.localeCompare(b.name))
 
+parts.unshift({ url: assemblyUrl, filename: 'CSB_Assembly.glb', name: 'Full assembly' })
+
 const filamentColors = {
   Teal: '#559f96',
   Black: '#24272b',
@@ -37,7 +40,7 @@ const filamentColors = {
 }
 type Filament = keyof typeof filamentColors
 
-function PartModel({ url, name, color }: { url: string; name: string; color: string }) {
+function PartModel({ url, name, color, assembly }: { url: string; name: string; color: string; assembly: boolean }) {
   const host = useRef<HTMLDivElement>(null)
   const reset = useRef<() => void>(undefined)
   const selectedColor = useRef(color)
@@ -66,9 +69,14 @@ function PartModel({ url, name, color }: { url: string; name: string; color: str
       try {
         const response = await fetch(url, { signal: controller.signal })
         if (!response.ok) throw new Error(`Cannot load model (${response.status})`)
-        const source = await response.text()
+        let model: THREE.Group
+        if (assembly) {
+          const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js')
+          model = (await new GLTFLoader().parseAsync(await response.arrayBuffer(), '')).scene
+        } else {
+          model = new OBJLoader().parse(await response.text())
+        }
         if (controller.signal.aborted) return
-        const model = new OBJLoader().parse(source)
         const bounds = new THREE.Box3().setFromObject(model)
         const size = bounds.getSize(new THREE.Vector3())
         const maxDimension = Math.max(size.x, size.y, size.z)
@@ -100,11 +108,11 @@ function PartModel({ url, name, color }: { url: string; name: string; color: str
       partMaterial.current = null
       view.dispose()
     }
-  }, [url])
+  }, [url, assembly])
 
   const message = {
     loading: 'Loading model…', ready: '', error: 'This model could not be loaded.',
-    unavailable: 'This viewer requires WebGL. You can download the OBJ below.',
+    unavailable: 'This viewer requires WebGL. You can download the model above.',
   }[status]
 
   return (
@@ -120,13 +128,14 @@ function PartModel({ url, name, color }: { url: string; name: string; color: str
 }
 
 export function Gallery() {
-  const [selected, setSelected] = useState(0)
+  const [selected, setSelected] = useState(1)
   const [filament, setFilament] = useState<Filament>('Teal')
   const part = parts[selected]
+  const assembly = part.url === assemblyUrl
   return (
     <div className="gallery-layout">
       <aside className="panel part-list" aria-label="CAD parts">
-        <div className="panel-heading"><Box size={19} /><h2>Parts</h2><span>{parts.length}</span></div>
+        <div className="panel-heading"><Box size={19} /><h2>Models</h2><span>{parts.length}</span></div>
         <ul>
           {parts.map((item, index) => (
             <li key={item.url}>
@@ -140,7 +149,7 @@ export function Gallery() {
       <section className="panel model-panel" aria-labelledby="part-title">
         <div className="panel-heading">
           <h2 id="part-title">{part.name}</h2>
-          <a href={part.url} download={part.filename} className="file-link">Download OBJ <ArrowUpRight size={15} /></a>
+          <a href={part.url} download={part.filename} className="file-link">Download {assembly ? 'GLB' : 'OBJ'} <ArrowUpRight size={15} /></a>
         </div>
         <fieldset className="filament-picker">
           <legend>Filament color</legend>
@@ -153,8 +162,8 @@ export function Gallery() {
             ))}
           </div>
         </fieldset>
-        <PartModel key={part.url} url={part.url} name={part.name} color={filamentColors[filament]} />
-        <div className="model-footer"><code>{part.filename}</code></div>
+        <PartModel key={part.url} url={part.url} name={part.name} color={filamentColors[filament]} assembly={assembly} />
+        <div className="model-footer">{assembly ? 'Recovered from the Inventor display mesh · 222.5 mm between opposing mount faces' : <code>{part.filename}</code>}</div>
       </section>
     </div>
   )
