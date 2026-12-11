@@ -6,12 +6,18 @@ import {
 } from 'lucide-react'
 import { CubeView } from './CubeView.tsx'
 import { Gallery } from './Gallery.tsx'
+import { Harness } from './Harness.tsx'
 import { StickerEditor } from './StickerEditor.tsx'
 import { faces, type Move } from './cube.ts'
 import { useSimulator } from './useSimulator.ts'
 import './style.css'
 
 const repository = 'https://github.com/BryantTheProgrammer/CubeSolvingBot'
+
+function currentPage(): 'cube' | 'gallery' | 'harness' {
+  if (window.location.hash === '#harness') return 'harness'
+  return window.location.hash === '#gallery' ? 'gallery' : 'cube'
+}
 
 function Simulation({ bot }: { bot: ReturnType<typeof useSimulator> }) {
   const { turn, solution, progress, playing, solving, error, isComplete, nextMove } = bot
@@ -76,14 +82,14 @@ function Simulation({ bot }: { bot: ReturnType<typeof useSimulator> }) {
 }
 
 function App() {
-  const [page, setPage] = useState(() => window.location.hash === '#gallery' ? 'gallery' : 'cube')
+  const [page, setPage] = useState(currentPage)
   const [editing, setEditing] = useState(false)
   const [editorVersion, setEditorVersion] = useState(0)
   const bot = useSimulator()
   const busy = Boolean(bot.turn || bot.playing || bot.solving)
 
   useEffect(() => {
-    const navigate = () => setPage(window.location.hash === '#gallery' ? 'gallery' : 'cube')
+    const navigate = () => setPage(currentPage())
     window.addEventListener('hashchange', navigate)
     return () => window.removeEventListener('hashchange', navigate)
   }, [])
@@ -92,6 +98,11 @@ function App() {
     change()
     setEditorVersion((current) => current + 1)
   }
+  const heading = {
+    cube: ['Cube simulator', 'Turn, scramble, and solve a 3×3 cube in your browser.'],
+    gallery: ['CAD gallery', 'Explore the individual parts used to build the original robot.'],
+    harness: ['Robot harness', 'Queue turns and send motor commands from the Raspberry Pi 4.'],
+  }[page]
 
   return (
     <>
@@ -101,6 +112,7 @@ function App() {
           <nav aria-label="Project sections">
             <a href="#cube" aria-current={page === 'cube' ? 'page' : undefined}>Simulator</a>
             <a href="#gallery" aria-current={page === 'gallery' ? 'page' : undefined}>CAD gallery</a>
+            <a href="#harness" aria-current={page === 'harness' ? 'page' : undefined}>Harness</a>
           </nav>
           <a href={repository} className="github-link" aria-label="Source on GitHub"><GitBranch size={19} /><span>GitHub</span><ArrowUpRight size={13} className="external-icon" /></a>
         </div>
@@ -108,10 +120,8 @@ function App() {
       <main className="frame">
         <div className="page-heading">
           <div>
-            <h1>{page === 'cube' ? 'Cube simulator' : 'CAD gallery'}</h1>
-            <p>{page === 'cube'
-              ? 'Turn, scramble, and solve a 3×3 cube in your browser.'
-              : 'Explore the individual parts used to build the original robot.'}</p>
+            <h1>{heading[0]}</h1>
+            <p>{heading[1]}</p>
           </div>
           {page === 'cube' && <a className="demo-link" href="https://github.com/user-attachments/assets/9bcec84c-aa8d-4b4f-8178-a393e17350c7"><Play size={15} />Robot demo<ArrowUpRight size={14} /></a>}
         </div>
@@ -154,7 +164,7 @@ function App() {
             </section>
             <Simulation bot={bot} />
           </div>
-        ) : <Gallery />}
+        ) : page === 'gallery' ? <Gallery /> : <Harness bot={bot} />}
       </main>
       <footer className="frame site-footer">
         <span>Senior project · Eastern Oregon University</span>

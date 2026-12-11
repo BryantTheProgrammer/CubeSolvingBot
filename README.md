@@ -36,8 +36,9 @@ need confirmation before the hardware setup instructions are complete.
 
 The static demo uses React, TypeScript, Vite, and Three.js. Drag to orbit the
 cube, scroll or pinch to zoom, and use the face-turn buttons to make moves.
-**Edit stickers** opens a flat cube net with a color palette and a field for
-pasting a 54-character facelet string in `URFDLB` order. **Scramble** creates a
+**Edit stickers** opens a flat cube net with a color palette. Use **Face to edit** to
+edit one 3×3 face at a time, or paste a 54-character facelet string in
+`URFDLB` order. **Scramble** creates a
 new scramble and **Reset** returns the cube to its solved state.
 
 **Solve cube** checks sticker counts, cubie uniqueness, edge and corner
@@ -83,13 +84,47 @@ viewers so a live controller can share the same move and review workflow. Verify
 known scrambles, valid edited states, impossible states, and every OBJ under
 the production base path when changing that workflow.
 
-### Physical robot
+## Raspberry Pi 4 harness
 
-When the Pi is available, have the Raspberry Pi 4 serve live controls on the
-local network while the public site hosts the simulator. The live interface
-should show connection status, capture both camera views, allow users to review
-and correct detected stickers, calculate a solution, and require confirmation
-before the motors move.
+The harness serves the built site and motor API from the Pi. To try the
+workflow without hardware, build the site and start the dry-run server with
+Python 3.10 or newer.
+
+```sh
+npm ci
+npm run build
+python3 pi_harness.py
+```
+
+Open `http://127.0.0.1:8765/CubeSolvingBot/#harness` on the computer running
+the server. The server binds to loopback. To use it from another computer on
+the local network, forward the port with SSH, replacing the username and
+hostname with the ones for your Pi. Then open the same URL on your computer.
+
+```sh
+ssh -N -L 127.0.0.1:8765:127.0.0.1:8765 pi@raspberrypi.local
+```
+
+For hardware operation, enable I²C on the Pi and install
+`adafruit-circuitpython-motorkit` for the Python environment used to run the
+server. Confirm the HAT addresses, face-to-motor mapping, directions, and steps
+per turn for your build. The harness starts from the original project's mapping
+and uses 51 double steps per quarter turn. Start it with
+`python3 pi_harness.py --hardware` to enable physical output.
+
+In **Harness**, match the editor to the attached cube and confirm the state.
+Queue a single face turn, type a move sequence, generate a scramble, or
+calculate a solution from the edited state. Review the HAT address, motor
+channel, direction, and step count, then choose **Run on attached bot** to
+execute the sequence. **Stop motors** requests a stop between stepper pulses.
+The server releases the coils after turns and checks for a browser heartbeat
+during a run. If a move is interrupted, inspect the cube and reconfirm its state
+before continuing.
+
+### Camera input
+
+The next hardware revision will capture both camera views and let you review
+and correct detected stickers before queuing a solve.
 
 Use the saved captures as a starting point for improved recognition. Collect
 labeled images across lighting and camera conditions, compare both sticker

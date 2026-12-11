@@ -198,3 +198,28 @@ progress::-moz-progress-bar { background: #8fe0b5; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+.face-select { display: flex; align-items: center; gap: 12px; margin-bottom: 13px; color: var(--muted); font-size: 13px; }
+.face-select select { font: inherit; color: #edf4ef; background: #202a28; border: 1px solid #465e53; border-radius: 7px; padding: 6px 9px; }
+.face-select select:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+.cube-net.single-face { grid-template-areas: none; grid-template-columns: 1fr; width: min(100%, 159px); }
+.single-face .net-face { gap: 4px; padding: 4px; }
+.harness-layout { grid-template-columns: minmax(0, 1fr) minmax(340px, .62fr); }
+.harness-confirm, .harness-command, .harness-offline { display: grid; gap: 10px; }
+.harness-confirm { padding: 17px 19px; }
+.harness-confirm p, .harness-command label { font-size: 13px; color: var(--muted); line-height: 1.5; }
+.harness-confirm .button, .harness-offline .button { justify-self: start; }
+.harness-command textarea {
+  background: #101916; border: 1px solid #465e53; border-radius: 7px; color: #edf4ef;
+  padding: 8px; font-family: var(--mono); width: 100%; resize: vertical;
+}
+.harness-face-actions { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.harness-face-actions .turn-button { min-height: 34px; }
+.motor-plan { margin-top: 8px; }
+.motor-plan code { min-width: 20px; }
+.motor-plan li { flex-wrap: wrap; }
+.stop-button:not(:disabled) { color: #ffdad5; border-color: #915e57; }
+.stop-button:not(:disabled):hover { color: #ffe6e0; background: #482d29; border-color: #b9817a; }
+@media (max-width: 760px) {
+  .harness-layout { grid-template-columns: minmax(0, 1fr); }
+}
