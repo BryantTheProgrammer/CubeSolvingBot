@@ -5,6 +5,7 @@ import assemblyWithLegsUrl from '../../3dModels/Assembly/CSB_Assembly_with_legs.
 import assemblyUrl from '../../3dModels/Assembly/CSB_Assembly.glb?url'
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js'
 import { ArrowUpRight, Box, ChevronRight, LocateFixed } from 'lucide-react'
+import { armFaces, createArmRig, type ArmFace } from './armRig.ts'
 import { createViewport } from './scene.ts'
 
 const urls = import.meta.glob<string>('../../3dModels/**/*.obj', { eager: true, query: '?url&no-inline', import: 'default' })
@@ -47,6 +48,18 @@ const filamentColors = {
 type Filament = keyof typeof filamentColors
 
 function PartModel({ url, name, color, assembly }: { url: string; name: string; color: string; assembly: boolean }) {
+  const rig = useRef<ReturnType<typeof createArmRig>>(undefined)
+  const [face, setFace] = useState<ArmFace>('F')
+  const [busy, setBusy] = useState(false)
+  const [angles, setAngles] = useState<Record<string, number>>({})
+  const animated = url === assemblyWithArmsUrl
+  const turn = (degrees: number) => {
+    if (rig.current?.turn(face, degrees, performance.now(), () => {
+      setAngles({ ...rig.current!.angles })
+      setBusy(false)
+    })) setBusy(true)
+  }
+  const align = () => { rig.current?.reset(); setAngles({}); setBusy(false) }
   const host = useRef<HTMLDivElement>(null)
   const reset = useRef<() => void>(undefined)
   const selectedColor = useRef(color)
@@ -69,7 +82,7 @@ function PartModel({ url, name, color, assembly }: { url: string; name: string; 
     }
 
     reset.current = view.reset
-    view.render()
+    view.render(() => rig.current?.update(performance.now()))
     const controller = new AbortController()
     const load = async () => {
       try {
@@ -101,6 +114,7 @@ function PartModel({ url, name, color, assembly }: { url: string; name: string; 
         })
         defaults.forEach((unused) => unused.dispose())
         partMaterial.current = material
+        if (animated) rig.current = createArmRig(model)
         view.scene.add(model)
         setStatus('ready')
       } catch {
@@ -110,11 +124,12 @@ function PartModel({ url, name, color, assembly }: { url: string; name: string; 
     void load()
     return () => {
       controller.abort()
+      rig.current = undefined
       reset.current = undefined
       partMaterial.current = null
       view.dispose()
     }
-  }, [url, assembly])
+  }, [url, assembly, animated])
 
   const message = {
     loading: 'Loading model…', ready: '', error: 'This model could not be loaded.',
@@ -122,6 +137,7 @@ function PartModel({ url, name, color, assembly }: { url: string; name: string; 
   }[status]
 
   return (
+    <>
     <div className="stage model-stage" data-model-status={status}>
       <div ref={host} className="scene" role="img" aria-label={`Interactive model of ${name}`} />
       {message && <p className="scene-message" role="status">{message}</p>}
@@ -130,6 +146,18 @@ function PartModel({ url, name, color, assembly }: { url: string; name: string; 
       </button>
       {status === 'ready' && <span className="stage-hint">Drag to orbit <span>·</span> Scroll or pinch to zoom</span>}
     </div>
+    {animated && <div className="arm-controls" aria-label="Arm rotation preview">
+      <label>Arm <select aria-label="Arm to rotate" value={face} disabled={busy} onChange={event => setFace(event.target.value as ArmFace)}>
+        {armFaces.map(value => <option key={value} value={value}>{({ U: 'Top', R: 'Right', F: 'Front', D: 'Bottom', L: 'Left', B: 'Back' })[value]} ({value})</option>)}
+      </select></label>
+      <button disabled={status !== 'ready' || busy} onClick={() => turn(-90)}>−90°</button>
+      <button disabled={status !== 'ready' || busy} onClick={() => turn(90)}>+90°</button>
+      <button disabled={status !== 'ready' || busy} onClick={() => turn(180)}>180°</button>
+      <button disabled={status !== 'ready'} onClick={align}>Align all arms</button>
+      <output aria-live="polite">{busy ? `Turning ${face}…` : `${face}: ${angles[face] ?? 0}° from aligned`}</output>
+      <p>0° is square to the cube. Positive turns are clockwise viewed from outside that face. Animation only.</p>
+    </div>}
+    </>
   )
 }
 
