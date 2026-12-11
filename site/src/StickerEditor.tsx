@@ -7,6 +7,7 @@ export function StickerEditor({ cube, disabled, onChange }: {
   onChange: (cube: string) => void
 }) {
   const [color, setColor] = useState<Face>('U')
+  const [visibleFace, setVisibleFace] = useState<Face | 'all'>('all')
   const [draft, setDraft] = useState<string | null>(null)
   const [error, setError] = useState('')
 
@@ -29,6 +30,13 @@ export function StickerEditor({ cube, disabled, onChange }: {
   return (
     <section className="editor" aria-labelledby="editor-title">
       <div className="section-label"><h3 id="editor-title">Sticker editor</h3><p>Pick a color, then select a sticker. Centers are fixed.</p></div>
+      <div className="face-select">
+        <label htmlFor="visible-face">Face to edit</label>
+        <select id="visible-face" value={visibleFace} onChange={(event) => setVisibleFace(event.target.value as Face | 'all')}>
+          <option value="all">All faces</option>
+          {faces.map((face) => <option key={face} value={face}>{faceDetails[face].name} ({face})</option>)}
+        </select>
+      </div>
       <div className="palette" aria-label="Sticker colors">
         {faces.map((face) => (
           <button
@@ -41,9 +49,9 @@ export function StickerEditor({ cube, disabled, onChange }: {
           >{face}</button>
         ))}
       </div>
-      <div className="cube-net">
-        {faces.map((face, faceIndex) => (
-          <div className="net-face" key={face} style={{ gridArea: face }} aria-label={faceDetails[face].name}>
+      <div className={visibleFace === 'all' ? 'cube-net' : 'cube-net single-face'}>
+        {faces.map((face, faceIndex) => (visibleFace === 'all' || visibleFace === face) && (
+          <div className="net-face" key={face} style={visibleFace === 'all' ? { gridArea: face } : undefined} role="group" aria-label={faceDetails[face].name}>
             {Array.from({ length: 9 }, (_, sticker) => {
               const index = faceIndex * 9 + sticker
               const stickerFace = cube[index] as Face
