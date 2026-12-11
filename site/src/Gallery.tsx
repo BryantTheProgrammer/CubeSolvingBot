@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import * as THREE from 'three'
+import assemblyWithLegsUrl from '../../3dModels/Assembly/CSB_Assembly_with_legs.glb?url'
 import assemblyUrl from '../../3dModels/Assembly/CSB_Assembly.glb?url'
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js'
 import { ArrowUpRight, Box, ChevronRight, LocateFixed } from 'lucide-react'
@@ -26,6 +27,8 @@ const parts = Object.entries(urls).map(([path, url]) => {
 }).sort((a, b) => a.name.localeCompare(b.name))
 
 parts.unshift({ url: assemblyUrl, filename: 'CSB_Assembly.glb', name: 'Full assembly' })
+
+parts.splice(1, 0, { url: assemblyWithLegsUrl, filename: 'CSB_Assembly_with_legs.glb', name: 'Assembly with legs' })
 
 const filamentColors = {
   Teal: '#559f96',
@@ -128,10 +131,11 @@ function PartModel({ url, name, color, assembly }: { url: string; name: string; 
 }
 
 export function Gallery() {
-  const [selected, setSelected] = useState(1)
+  const [selected, setSelected] = useState(2)
   const [filament, setFilament] = useState<Filament>('Teal')
   const part = parts[selected]
-  const assembly = part.url === assemblyUrl
+  const withLegs = part.url === assemblyWithLegsUrl
+  const assembly = withLegs || part.url === assemblyUrl
   return (
     <div className="gallery-layout">
       <aside className="panel part-list" aria-label="CAD parts">
@@ -163,7 +167,7 @@ export function Gallery() {
           </div>
         </fieldset>
         <PartModel key={part.url} url={part.url} name={part.name} color={filamentColors[filament]} assembly={assembly} />
-        <div className="model-footer">{assembly ? 'Recovered from the Inventor display mesh · 222.5 mm between opposing mount faces' : <code>{part.filename}</code>}</div>
+        <div className="model-footer">{withLegs ? 'Fit preview · Four bottom joints replaced with joint-and-leg parts' : assembly ? 'Recovered from the Inventor display mesh · 222.5 mm between opposing mount faces' : <code>{part.filename}</code>}</div>
       </section>
     </div>
   )
