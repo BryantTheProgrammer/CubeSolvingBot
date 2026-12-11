@@ -50,6 +50,12 @@ browser.
 
 ### CAD gallery
 
+**Full assembly** shows the recovered display mesh from the original Inventor
+assembly, with the saved part positions. Orbit the bot, try the filament colors,
+or download the preview as a GLB. The opposing motor mount faces are 222.5 mm
+apart in the saved model. The GLB is a visual mesh, and physical fit and claw
+clearance still need verification.
+
 The gallery shows the 12 original OBJ files from `3dModels/` as individual
 parts. Each viewer supports orbit, zoom, and reset, and includes an OBJ download.
 Use **Filament color** to preview the part in nine colors. The selection stays
