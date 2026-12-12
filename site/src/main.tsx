@@ -101,7 +101,7 @@ function App() {
   const heading = {
     cube: ['Cube simulator', 'Turn, scramble, and solve a 3×3 cube in your browser.'],
     gallery: ['CAD gallery', 'Explore the individual parts used to build the original robot.'],
-    harness: ['Robot harness', 'Queue turns and send motor commands from the Raspberry Pi 4.'],
+    harness: ['Robot harness', 'Preview synchronized robot turns or control the attached Raspberry Pi 4.'],
   }[page]
 
   return (
