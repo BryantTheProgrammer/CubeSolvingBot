@@ -179,3 +179,22 @@ returns every group to its square starting pose, including during a turn.
 Positive angles mean clockwise viewed from outside that face. This animation
 runs entirely in the browser and sends no commands to the Pi. It demonstrates
 rigid rotation only, without simulating contact, collisions, or plunger travel.
+
+
+### Combined harness preview
+
+Harness opens in **Simulation**, which requires no Pi connection and sends no
+motor commands. The recovered robot surrounds a 57 mm cube. **Show cube** hides
+or reveals it without changing its state. Queue face turns, a scramble, or a
+solution, then select **Run simulation**. Each cube layer and its entire arm
+assembly share the same turn direction, easing, and duration. Stop simulation
+returns to the last completed move. The standard simulator and harness share
+the same cube geometry and facelet renderer.
+
+Choose **Attached bot** to connect to the existing same-origin Pi harness API.
+The existing confirmation, command preview, and stop controls still apply.
+Animation replays only the completed moves reported by the server, including
+when several completions arrive together. It is an expected-state replay, not
+live motor telemetry or camera verification. Disconnects, failed requests, and
+stopped/faulted jobs cancel playback and require checking the physical state.
+The model does not simulate mechanical interference or plunger motion.

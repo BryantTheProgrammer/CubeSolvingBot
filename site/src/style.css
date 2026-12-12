@@ -244,3 +244,9 @@ progress::-moz-progress-bar { background: #8fe0b5; }
 .arm-controls button:disabled { opacity: .45; }
 .arm-controls p { width: 100%; margin: 0; font-size: .8rem; color: #a4b6af; }
 .arm-controls output { font-size: .85rem; }
+
+.harness-mode { display: flex; flex-wrap: wrap; gap: 1rem; padding: .8rem; border: 1px solid #456057; border-radius: .6rem; }
+.harness-mode label, .cube-toggle { display: inline-flex; align-items: center; gap: .45rem; font-size: .85rem; }
+.harness-state-note { margin: 0; padding: .8rem 1rem; font-size: .8rem; color: #a4b6af; }
+.harness-stage { min-height: 540px; }
+@media (max-width: 600px) { .harness-stage { min-height: 360px; } }
